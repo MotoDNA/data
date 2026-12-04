@@ -45,6 +45,17 @@
   .drop .big{font-size:18px;font-weight:800;margin:10px 0 4px}
   .drop .sm{color:var(--sub);font-size:13.5px}
   .drop svg{color:var(--accent)}
+  .pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .pick .btn{width:auto;min-width:150px;height:48px;font-size:15px}
+  .pick .btn.line{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .total{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .total .row{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700;flex-wrap:wrap}
+  .total .row span+span{color:var(--sub);font-weight:600}
+  .total .bar{height:10px}
+  .grp{margin-top:18px}
+  .grp h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+  .grp h3 small{color:var(--sub);font-weight:600;font-size:13px;white-space:nowrap}
+  .more{color:var(--sub);font-size:13px;margin-top:8px}
   .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
   .tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--sub)}
   .tip b{color:var(--ink)}
@@ -124,18 +135,28 @@
     <div class="who"><span id="whoName"></span> 님의 폴더</div>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="사진 선택하기">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      <div class="big">여기를 눌러 사진 선택</div>
-      <div class="sm">PC에서는 사진을 이 칸으로 끌어다 놓아도 됩니다 · 여러 장 한 번에 가능 · 1개 최대 <span id="maxMb">500</span>MB</div>
+      <div class="big">사진이나 폴더를 이 칸으로 끌어다 놓으세요</div>
+      <div class="sm">용량 제한 없음 · 폴더째 올리면 안의 하위 폴더까지 그대로 올라갑니다</div>
+      <div class="pick">
+        <button class="btn" type="button" id="pickFiles">사진 선택</button>
+        <button class="btn line" type="button" id="pickFolder">폴더째 선택</button>
+      </div>
       <input type="file" id="fileInput" multiple class="hide">
+      <input type="file" id="folderInput" webkitdirectory directory multiple class="hide">
     </div>
     <div class="tips">
       <div class="tip"><b>원본 그대로</b> 올라갑니다. 크기를 줄이거나 화질을 낮추지 않습니다.</div>
       <div class="tip"><b>올리는 중에는 창을 닫지 마세요.</b> 끊기면 다시 선택하시면 됩니다.</div>
+      <div class="tip"><b>폴더째 올리기</b>는 PC(크롬·엣지·사파리)에서 됩니다. 휴대폰은 사진을 여러 장 골라 올려 주세요.</div>
+    </div>
+    <div class="total hide" id="total">
+      <div class="row"><span id="totalText">올리는 중</span><span id="totalSize"></span></div>
+      <div class="bar"><i id="totalBar"></i></div>
     </div>
     <div class="queue" id="queue"></div>
 
     <div class="sec"><h2>내가 올린 파일</h2><span id="summary"></span></div>
-    <div class="grid" id="grid"></div>
+    <div id="grid"></div>
     <div class="empty hide" id="empty">아직 올린 파일이 없습니다.</div>
   </section>
 
@@ -148,11 +169,11 @@
  * ENDPOINT : 구글 Apps Script 웹앱 주소(…/exec). 비워 두면 "체험 모드"로 동작합니다.
  */
 const CONFIG = {
-  ENDPOINT: '',
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbxsP21j-H1fnKOoAt_PJYwatYvfCmbjOZRF8BQ56XSlREP2cyCAVQZ0AJXvkSnFrLBr/exec',
   BRAND: 'DNA LABS',
   CHUNK: 8 * 1024 * 1024,      // 한 번에 보내는 조각 크기(8MB, 256KB의 배수여야 함)
-  MAX_FILE_MB: 500,            // 파일 1개 최대 크기 (서버와 같게)
-  PARALLEL: 2                  // 동시에 올리는 파일 수
+  PARALLEL: 3,                 // 동시에 올리는 파일 수
+  THUMBS: 60                   // 미리보기 그림을 불러올 최근 사진 수
 };
 
 const $ = id => document.getElementById(id);
@@ -198,11 +219,11 @@ async function api(action, data = {}){
 /* ---------- 체험 모드 (서버 없을 때) ---------- */
 const demoDb = { users:{}, n:0 };
 async function demoApi(action, d){
-  await sleep(action === 'uploadChunk' ? 180 : 300);
+  await sleep(action === 'uploadChunk' ? 120 : 200);
   const phone = String(d.phone||'').replace(/\D/g,'');
   const me = state.token && demoDb.users[state.token.replace('demo-','')];
   switch(action){
-    case 'config': return { ok:true, needCode:false, maxFileMb:CONFIG.MAX_FILE_MB };
+    case 'config': return { ok:true, needCode:false };
     case 'login': {
       if (!d.name) return { ok:false, error:'성함을 입력해 주세요.' };
       if (!/^01\d{8,9}$/.test(phone)) return { ok:false, error:'휴대폰 번호를 다시 확인해 주세요.' };
@@ -217,12 +238,12 @@ async function demoApi(action, d){
   switch(action){
     case 'list': return { ok:true, files: me.files.slice().sort((a,b)=>b.date-a.date) };
     case 'thumbs': return { ok:true, thumbs:{} };
-    case 'uploadStart': { const id='u'+(++demoDb.n); me.ups[id]={ name:d.name, size:d.size }; return { ok:true, uploadId:id }; }
+    case 'uploadStart': { const id='u'+(++demoDb.n); const parts=String(d.path||'').split('/'); parts.pop(); me.ups[id]={ name:d.name, size:d.size, folder: parts.length ? parts.join('/')+'/' : '' }; return { ok:true, uploadId:id }; }
     case 'uploadStatus': return { ok:true, next:0 };
     case 'uploadChunk': {
       const u = me.ups[d.uploadId]; if (!u) return { ok:false, error:'업로드 정보를 찾지 못했습니다.' };
       if (d.end + 1 < u.size) return { ok:true, done:false };
-      const f = { id:'f'+(++demoDb.n), name:u.name, size:u.size, date:Date.now() };
+      const f = { id:'f'+(++demoDb.n), name:u.name, folder:u.folder, size:u.size, date:Date.now() };
       me.files.push(f); delete me.ups[d.uploadId];
       return { ok:true, done:true, file:f };
     }
@@ -292,23 +313,34 @@ async function loadList(){
   }
 }
 
+function card(f){
+  const t = state.localThumbs[f.id];
+  const ext = (f.name.split('.').pop() || '').toUpperCase().slice(0,5);
+  return '<div class="f" data-id="'+esc(f.id)+'">'+
+    '<div class="th">'+(t ? '<img alt="" loading="lazy" src="'+esc(t)+'">' : esc(ext || 'FILE'))+'</div>'+
+    '<div class="meta"><div title="'+esc(f.name)+'">'+esc(f.name)+'</div><div>'+fmtSize(f.size||0)+' · '+fmtDate(f.date)+'</div></div>'+
+    '<button class="del" type="button" title="삭제" aria-label="'+esc(f.name)+' 삭제">✕</button></div>';
+}
+const SHOW_PER_GROUP = 120;
 function renderList(){
   const fs = state.files;
   const total = fs.reduce((s,f)=>s+(f.size||0),0);
   $('summary').textContent = fs.length ? fs.length+'개 · '+fmtSize(total) : '';
   $('empty').classList.toggle('hide', fs.length > 0);
-  $('grid').innerHTML = fs.map(f => {
-    const t = state.localThumbs[f.id];
-    const ext = (f.name.split('.').pop() || '').toUpperCase().slice(0,5);
-    return '<div class="f" data-id="'+esc(f.id)+'">'+
-      '<div class="th">'+(t ? '<img alt="" src="'+esc(t)+'">' : esc(ext || 'FILE'))+'</div>'+
-      '<div class="meta"><div title="'+esc(f.name)+'">'+esc(f.name)+'</div><div>'+fmtSize(f.size||0)+' · '+fmtDate(f.date)+'</div></div>'+
-      '<button class="del" type="button" title="삭제" aria-label="'+esc(f.name)+' 삭제">✕</button></div>';
+  const groups = new Map();
+  fs.forEach(f => { const k = f.folder || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
+  const keys = [...groups.keys()].sort((a,b) => a === '' ? -1 : b === '' ? 1 : a.localeCompare(b, 'ko'));
+  const many = keys.length > 1 || keys[0] !== '';
+  $('grid').innerHTML = keys.map(k => {
+    const list = groups.get(k), size = list.reduce((s,f)=>s+(f.size||0),0);
+    const head = many ? '<h3>📁 '+esc(k ? k.replace(/\/$/,'') : '맨 위 폴더')+' <small>'+list.length+'개 · '+fmtSize(size)+'</small></h3>' : '';
+    const more = list.length > SHOW_PER_GROUP ? '<div class="more">이 폴더의 나머지 '+(list.length-SHOW_PER_GROUP)+'개도 잘 올라가 있습니다.</div>' : '';
+    return '<div class="grp">'+head+'<div class="grid">'+list.slice(0, SHOW_PER_GROUP).map(card).join('')+'</div>'+more+'</div>';
   }).join('');
 }
 
 async function loadThumbs(){
-  const need = state.files.filter(f => !state.localThumbs[f.id] && isImg(f.name)).map(f => f.id);
+  const need = state.files.filter(f => !state.localThumbs[f.id] && isImg(f.name)).slice(0, CONFIG.THUMBS).map(f => f.id);
   for (let i = 0; i < need.length; i += 12){
     try{
       const r = await api('thumbs', { ids: need.slice(i, i+12) });
@@ -321,7 +353,7 @@ async function loadThumbs(){
 
 $('grid').addEventListener('click', async e => {
   const b = e.target.closest('.del'); if (!b) return;
-  const card = b.closest('.f'), id = card.dataset.id;
+  const id = b.closest('.f').dataset.id;
   const f = state.files.find(x => x.id === id);
   if (!(await ask('"'+(f ? f.name : '')+'" 파일을 지울까요?', '지우기'))) return;
   b.disabled = true;
@@ -330,42 +362,103 @@ $('grid').addEventListener('click', async e => {
 });
 
 /* ---------- 업로드 ---------- */
-$('maxMb').textContent = CONFIG.MAX_FILE_MB;
-const drop = $('drop'), input = $('fileInput');
-drop.addEventListener('click', () => input.click());
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+const drop = $('drop'), input = $('fileInput'), folderInput = $('folderInput');
+drop.addEventListener('click', e => { if (!e.target.closest('button')) input.click(); });
+drop.addEventListener('keydown', e => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); input.click(); } });
+$('pickFiles').addEventListener('click', () => input.click());
+$('pickFolder').addEventListener('click', () => folderInput.click());
+if (!('webkitdirectory' in folderInput) || /iPhone|iPad|Android/i.test(navigator.userAgent)) $('pickFolder').classList.add('hide');
+input.addEventListener('change', () => { addFiles([...input.files].map(f => ({ file:f, path:f.name }))); input.value = ''; });
+folderInput.addEventListener('change', () => { addFiles([...folderInput.files].map(f => ({ file:f, path:f.webkitRelativePath || f.name }))); folderInput.value = ''; });
 ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
-drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+drop.addEventListener('drop', async e => {
+  const items = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) return addFiles([...e.dataTransfer.files].map(f => ({ file:f, path:f.name })));
+  const out = [];
+  setTotal('폴더 안의 파일을 찾는 중…');
+  for (const en of items) await readEntry(en, '', out);
+  addFiles(out);
+});
+// 끌어다 놓은 폴더 안을 하위 폴더까지 모두 읽기
+async function readEntry(entry, prefix, out){
+  if (entry.isFile){
+    const file = await new Promise((ok, no) => entry.file(ok, no)).catch(() => null);
+    if (file) out.push({ file, path: prefix + file.name });
+  } else if (entry.isDirectory){
+    const reader = entry.createReader();
+    let batch;
+    do {
+      batch = await new Promise(ok => reader.readEntries(ok, () => ok([])));
+      for (const child of batch) await readEntry(child, prefix + entry.name + '/', out);
+    } while (batch.length);
+  }
+}
 
 const waiting = [];
 let workers = 0;
+const tot = { files:0, done:0, failed:0, bytes:0, sent:0 };
+let wakeLock = null;
+const SKIP = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$/i;
+
+function setTotal(text){
+  $('total').classList.remove('hide');
+  $('totalText').textContent = text;
+}
+function drawTotal(){
+  const left = tot.files - tot.done - tot.failed;
+  setTotal(left > 0 ? '올리는 중 · ' + tot.done + ' / ' + tot.files + '개 완료' + (tot.failed ? ' · 실패 ' + tot.failed + '개' : '')
+                    : '모두 끝났습니다 · ' + tot.done + '개 완료' + (tot.failed ? ' · 실패 ' + tot.failed + '개 (아래 빨간 줄)' : ''));
+  $('totalSize').textContent = fmtSize(tot.sent) + ' / ' + fmtSize(tot.bytes);
+  $('totalBar').style.width = (tot.bytes ? Math.round(tot.sent / tot.bytes * 100) : 100) + '%';
+}
 
 function addFiles(list){
-  Array.from(list || []).forEach(file => {
-    const el = document.createElement('div');
-    el.className = 'q';
-    el.innerHTML = '<div class="row"><span class="nm"></span><span class="st">대기</span></div><div class="bar"><i></i></div>';
-    el.querySelector('.nm').textContent = file.name + ' (' + fmtSize(file.size) + ')';
-    $('queue').prepend(el);
-    const item = { file, el };
-    if (!file.size) return setStatus(item, '빈 파일이라 올릴 수 없습니다.', 'bad');
-    if (file.size > CONFIG.MAX_FILE_MB * 1048576) return setStatus(item, CONFIG.MAX_FILE_MB+'MB를 넘어 올릴 수 없습니다.', 'bad');
+  list = list.filter(x => x.file && !SKIP.test(x.path));
+  if (!list.length) { setTotal('올릴 파일이 없습니다.'); return; }
+  if (!state.busy) { tot.files = tot.done = tot.failed = tot.bytes = tot.sent = 0; }
+  list.forEach(({ file, path }) => {
+    const item = { file, path, sent:0, el:null };
+    if (!file.size) { tot.files++; tot.failed++; showRow(item); setStatus(item, '빈 파일이라 건너뜀', 'bad'); return; }
+    tot.files++; tot.bytes += file.size;
     waiting.push(item); state.busy++;
   });
+  drawTotal();
+  keepAwake();
   while (workers < CONFIG.PARALLEL && waiting.length) runWorker();
 }
+
+// 진행 중인 파일만 줄로 보여 주고, 끝나면 줄을 지움 (수천 개여도 화면이 가볍게)
+function showRow(item){
+  if (item.el) return;
+  const el = document.createElement('div');
+  el.className = 'q';
+  el.innerHTML = '<div class="row"><span class="nm"></span><span class="st">대기</span></div><div class="bar"><i></i></div>';
+  el.querySelector('.nm').textContent = item.path + ' (' + fmtSize(item.file.size) + ')';
+  $('queue').prepend(el);
+  item.el = el;
+}
+
+async function keepAwake(){
+  try { if (!wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.busy) keepAwake(); });
 
 async function runWorker(){
   workers++;
   while (waiting.length){
     const item = waiting.shift();
-    try{ await uploadOne(item); }
-    catch(err){ if (err.code === 'AUTH') { waiting.length = 0; } setStatus(item, err.message, 'bad'); }
+    showRow(item);
+    try{ await uploadOne(item); tot.done++; item.el.remove(); }
+    catch(err){
+      if (err.code === 'AUTH') { tot.failed += waiting.length; waiting.length = 0; }
+      tot.failed++; setStatus(item, err.message, 'bad');
+    }
     state.busy--;
+    drawTotal();
   }
   workers--;
+  if (!state.busy && wakeLock) { try{ wakeLock.release(); }catch(e){} }
 }
 
 function setStatus(item, text, cls, pct){
@@ -387,13 +480,14 @@ function toBase64(blob){
 async function uploadOne(item){
   const f = item.file;
   setStatus(item, '준비 중', '', 0);
-  const s = await api('uploadStart', { name: f.name, size: f.size, mime: f.type || 'application/octet-stream' });
+  const s = await api('uploadStart', { name: f.name, path: item.path, size: f.size, mime: f.type || 'application/octet-stream' });
   let offset = 0, tries = 0, result = null;
   while (offset < f.size){
     const end = Math.min(offset + CONFIG.CHUNK, f.size);
     try{
       const data = await toBase64(f.slice(offset, end));
       const r = await api('uploadChunk', { uploadId: s.uploadId, start: offset, end: end - 1, data });
+      tot.sent += end - offset; item.sent += end - offset; drawTotal();
       offset = end; tries = 0;
       if (r.done) result = r.file;
     }catch(err){
@@ -402,8 +496,10 @@ async function uploadOne(item){
       await sleep(1500 * tries);
       try{
         const st = await api('uploadStatus', { uploadId: s.uploadId });
-        if (st.done) { result = st.file; offset = f.size; }
-        else offset = st.next;
+        const to = st.done ? f.size : st.next;
+        tot.sent += to - offset; item.sent += to - offset;
+        if (st.done) result = st.file;
+        offset = to;
       }catch(e){}
     }
     const pct = Math.round(offset / f.size * 100);
