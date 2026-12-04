@@ -363,10 +363,11 @@ $('grid').addEventListener('click', async e => {
 
 /* ---------- 업로드 ---------- */
 const drop = $('drop'), input = $('fileInput'), folderInput = $('folderInput');
-drop.addEventListener('click', e => { if (!e.target.closest('button')) input.click(); });
+drop.addEventListener('click', e => { if (e.target.closest('button, input')) return; input.click(); });
+[input, folderInput].forEach(el => el.addEventListener('click', e => e.stopPropagation()));
 drop.addEventListener('keydown', e => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); input.click(); } });
-$('pickFiles').addEventListener('click', () => input.click());
-$('pickFolder').addEventListener('click', () => folderInput.click());
+$('pickFiles').addEventListener('click', e => { e.stopPropagation(); input.click(); });
+$('pickFolder').addEventListener('click', e => { e.stopPropagation(); folderInput.click(); });
 if (!('webkitdirectory' in folderInput) || /iPhone|iPad|Android/i.test(navigator.userAgent)) $('pickFolder').classList.add('hide');
 input.addEventListener('change', () => { addFiles([...input.files].map(f => ({ file:f, path:f.name }))); input.value = ''; });
 folderInput.addEventListener('change', () => { addFiles([...folderInput.files].map(f => ({ file:f, path:f.webkitRelativePath || f.name }))); folderInput.value = ''; });
