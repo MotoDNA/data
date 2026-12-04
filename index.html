@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>원본 사진 보내기 · DNA LABS</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="DNA LABS 고객 원본 사진 전달함 — 내가 올린 사진은 나와 담당자만 볼 수 있습니다.">
+<style>
+  :root{
+    --bg:#f4f2ee; --card:#fff; --ink:#1b1b1a; --sub:#6b6a66; --line:#e4e1da;
+    --accent:#1f4fd8; --accent-ink:#fff; --ok:#1d8a4e; --bad:#c23b2a; --soft:#eef2fd;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  button,input{font:inherit;color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 18px 80px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+  .brand i{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+  .demo{background:#fff4d6;border:1px solid #f0d78a;color:#6b5210;border-radius:10px;padding:8px 12px;font-size:13px;margin:14px 0 0}
+  /* 로그인 */
+  .login{max-width:440px;margin:48px auto 0}
+  h1{font-size:28px;line-height:1.3;margin:22px 0 8px;letter-spacing:-.02em}
+  .lead{color:var(--sub);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+  label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+  .field{margin:0 0 16px}
+  .field small{display:block;color:var(--sub);font-size:12.5px;margin-top:5px}
+  input[type=text],input[type=tel],input[type=password]{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fbfaf8;font-size:16px}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px;cursor:pointer;width:100%}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);height:40px;width:auto;font-size:14px;font-weight:700}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin:4px 0 10px}
+  .safe{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--sub);margin-top:16px}
+  .safe b{color:var(--ink)}
+  /* 메인 */
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .who{margin:28px 0 6px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .who span{color:var(--accent)}
+  .drop{margin-top:18px;border:2px dashed #c9c4b8;border-radius:var(--r);background:var(--card);padding:34px 18px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.on{border-color:var(--accent);background:var(--soft)}
+  .drop .big{font-size:18px;font-weight:800;margin:10px 0 4px}
+  .drop .sm{color:var(--sub);font-size:13.5px}
+  .drop svg{color:var(--accent)}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+  .tip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--sub)}
+  .tip b{color:var(--ink)}
+  .queue{margin-top:18px;display:grid;gap:8px}
+  .q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .q .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+  .q .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .q .st{color:var(--sub);white-space:nowrap}
+  .q .st.ok{color:var(--ok)} .q .st.bad{color:var(--bad)}
+  .bar{height:6px;border-radius:6px;background:#eceae5;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  .q.done .bar i{background:var(--ok)}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 12px}
+  .sec h2{font-size:18px;margin:0}
+  .sec span{color:var(--sub);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .f{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+  .f .th{aspect-ratio:1/1;background:#efede8;display:grid;place-items:center;color:#a9a59b;font-size:12px;font-weight:700}
+  .f .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .f .meta{padding:8px 10px;font-size:12.5px}
+  .f .meta div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .f .meta div+div{color:var(--sub)}
+  .f .del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:15px;line-height:1}
+  .empty{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--sub)}
+  .hide{display:none!important}
+  .dlg{position:fixed;inset:0;background:rgba(20,20,18,.45);display:grid;place-items:center;padding:20px;z-index:10}
+  .dlg>div{background:#fff;border-radius:16px;padding:22px;max-width:360px;width:100%}
+  .dlg p{margin:0 0 18px;font-weight:600;overflow-wrap:anywhere}
+  .dlg .btns{display:flex;gap:8px}.dlg .btns .btn{height:46px;font-size:15px}
+  .dlg .btn.no{background:#eceae5;color:var(--ink)}
+  .foot{margin-top:40px;color:var(--sub);font-size:12.5px;text-align:center}
+  @media (max-width:520px){ h1{font-size:24px} .grid{grid-template-columns:repeat(3,1fr);gap:8px} .f .meta{padding:6px 7px;font-size:11.5px} .who{font-size:20px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><i>DNA</i><span id="brandName">DNA LABS</span></div>
+    <button class="btn ghost hide" id="logoutBtn" type="button">나가기</button>
+  </div>
+  <div class="demo hide" id="demoBar">체험 모드입니다. 서버가 연결되기 전이라 사진은 이 화면에만 잠깐 보이고 실제로 저장되지 않습니다.</div>
+
+  <!-- 1. 로그인 -->
+  <section class="login" id="loginView">
+    <h1>원본 사진 보내기</h1>
+    <p class="lead">카카오톡으로 보내면 사진이 압축됩니다.<br>여기로 올리시면 <b>원본 그대로</b> 전달됩니다.</p>
+    <form class="card" id="loginForm" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="name">성함 또는 업체명</label>
+        <input type="text" id="name" maxlength="30" autocomplete="name" placeholder="예) 홍길동 / 디자인SA" required>
+      </div>
+      <div class="field">
+        <label for="phone">휴대폰 번호</label>
+        <input type="tel" id="phone" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
+      </div>
+      <div class="field">
+        <label for="pin">비밀번호</label>
+        <input type="password" id="pin" inputmode="numeric" maxlength="20" autocomplete="current-password" placeholder="숫자 4자리 이상" required>
+        <small>처음 오셨다면 지금 입력하신 번호가 비밀번호로 정해집니다. 다음에 올 때도 같은 번호를 넣어 주세요.</small>
+      </div>
+      <div class="field hide" id="codeField">
+        <label for="code">접속 코드</label>
+        <input type="text" id="code" maxlength="30" autocomplete="off" placeholder="담당자에게 받은 코드">
+        <small>처음 한 번만 필요합니다.</small>
+      </div>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn" id="loginBtn" type="submit">내 폴더 열기</button>
+      <div class="safe">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div><b>내 폴더는 나와 담당자만 볼 수 있습니다.</b><br>다른 분이 올린 사진은 보이지 않고, 다른 분도 내 사진을 볼 수 없습니다.</div>
+      </div>
+    </form>
+  </section>
+
+  <!-- 2. 내 폴더 -->
+  <section class="hide" id="mainView">
+    <div class="who"><span id="whoName"></span> 님의 폴더</div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="사진 선택하기">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <div class="big">여기를 눌러 사진 선택</div>
+      <div class="sm">PC에서는 사진을 이 칸으로 끌어다 놓아도 됩니다 · 여러 장 한 번에 가능 · 1개 최대 <span id="maxMb">500</span>MB</div>
+      <input type="file" id="fileInput" multiple class="hide">
+    </div>
+    <div class="tips">
+      <div class="tip"><b>원본 그대로</b> 올라갑니다. 크기를 줄이거나 화질을 낮추지 않습니다.</div>
+      <div class="tip"><b>올리는 중에는 창을 닫지 마세요.</b> 끊기면 다시 선택하시면 됩니다.</div>
+    </div>
+    <div class="queue" id="queue"></div>
+
+    <div class="sec"><h2>내가 올린 파일</h2><span id="summary"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hide" id="empty">아직 올린 파일이 없습니다.</div>
+  </section>
+
+  <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div><p id="dlgText"></p><div class="btns"><button class="btn no" id="dlgNo" type="button">취소</button><button class="btn" id="dlgYes" type="button">확인</button></div></div></div>
+  <div class="foot">문의: DNA LABS · 디엔에이랩스</div>
+</div>
+
+<script>
+/* ================= 설정 =================
+ * ENDPOINT : 구글 Apps Script 웹앱 주소(…/exec). 비워 두면 "체험 모드"로 동작합니다.
+ */
+const CONFIG = {
+  ENDPOINT: '',
+  BRAND: 'DNA LABS',
+  CHUNK: 8 * 1024 * 1024,      // 한 번에 보내는 조각 크기(8MB, 256KB의 배수여야 함)
+  MAX_FILE_MB: 500,            // 파일 1개 최대 크기 (서버와 같게)
+  PARALLEL: 2                  // 동시에 올리는 파일 수
+};
+
+const $ = id => document.getElementById(id);
+const state = { token:null, name:'', files:[], localThumbs:{}, busy:0 };
+const store = {
+  get(k){ try{ return sessionStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ v==null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v) }catch(e){} }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize = b => b >= 1073741824 ? (b/1073741824).toFixed(2)+'GB' : b >= 1048576 ? (b/1048576).toFixed(1)+'MB' : Math.max(1, Math.round(b/1024))+'KB';
+const fmtDate = t => { const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+function ask(text, yes='확인', onlyOk=false){
+  return new Promise(res => {
+    $('dlgText').textContent = text; $('dlgYes').textContent = yes;
+    $('dlgNo').classList.toggle('hide', onlyOk);
+    $('dlg').classList.remove('hide'); $('dlgYes').focus();
+    const done = v => { $('dlg').classList.add('hide'); $('dlgYes').onclick = $('dlgNo').onclick = null; res(v); };
+    $('dlgYes').onclick = () => done(true); $('dlgNo').onclick = () => done(false);
+  });
+}
+const isImg = n => /\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?)$/i.test(n);
+
+/* ---------- 서버 호출 ---------- */
+async function api(action, data = {}){
+  let j;
+  if (!CONFIG.ENDPOINT) j = await demoApi(action, data);
+  else {
+    let res;
+    try{
+      res = await fetch(CONFIG.ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(Object.assign({ action, token: state.token }, data)) });
+    }catch(e){ throw new Error('인터넷 연결을 확인해 주세요.'); }
+    try{ j = await res.json(); }catch(e){ throw new Error('서버 응답을 읽지 못했습니다. 잠시 후 다시 해 주세요.'); }
+  }
+  if (!j.ok){
+    if (j.code === 'AUTH' && action !== 'login'){ logout(true); }
+    const err = new Error(j.error || '오류가 났습니다.'); err.code = j.code; throw err;
+  }
+  return j;
+}
+
+/* ---------- 체험 모드 (서버 없을 때) ---------- */
+const demoDb = { users:{}, n:0 };
+async function demoApi(action, d){
+  await sleep(action === 'uploadChunk' ? 180 : 300);
+  const phone = String(d.phone||'').replace(/\D/g,'');
+  const me = state.token && demoDb.users[state.token.replace('demo-','')];
+  switch(action){
+    case 'config': return { ok:true, needCode:false, maxFileMb:CONFIG.MAX_FILE_MB };
+    case 'login': {
+      if (!d.name) return { ok:false, error:'성함을 입력해 주세요.' };
+      if (!/^01\d{8,9}$/.test(phone)) return { ok:false, error:'휴대폰 번호를 다시 확인해 주세요.' };
+      if (String(d.pin||'').length < 4) return { ok:false, error:'비밀번호는 4자리 이상으로 넣어 주세요.' };
+      const u = demoDb.users[phone];
+      if (u && u.pin !== d.pin) return { ok:false, error:'비밀번호가 맞지 않습니다.' };
+      if (!u) demoDb.users[phone] = { name:d.name, pin:d.pin, files:[], ups:{} };
+      return { ok:true, token:'demo-'+phone, name:demoDb.users[phone].name, isNew:!u };
+    }
+  }
+  if (!me) return { ok:false, code:'AUTH', error:'다시 로그인해 주세요.' };
+  switch(action){
+    case 'list': return { ok:true, files: me.files.slice().sort((a,b)=>b.date-a.date) };
+    case 'thumbs': return { ok:true, thumbs:{} };
+    case 'uploadStart': { const id='u'+(++demoDb.n); me.ups[id]={ name:d.name, size:d.size }; return { ok:true, uploadId:id }; }
+    case 'uploadStatus': return { ok:true, next:0 };
+    case 'uploadChunk': {
+      const u = me.ups[d.uploadId]; if (!u) return { ok:false, error:'업로드 정보를 찾지 못했습니다.' };
+      if (d.end + 1 < u.size) return { ok:true, done:false };
+      const f = { id:'f'+(++demoDb.n), name:u.name, size:u.size, date:Date.now() };
+      me.files.push(f); delete me.ups[d.uploadId];
+      return { ok:true, done:true, file:f };
+    }
+    case 'remove': me.files = me.files.filter(f => f.id !== d.id); return { ok:true };
+    case 'logout': return { ok:true };
+  }
+  return { ok:false, error:'알 수 없는 요청' };
+}
+
+/* ---------- 로그인 ---------- */
+$('phone').addEventListener('input', e => {
+  const v = e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value = v.length < 4 ? v : v.length < 8 ? v.slice(0,3)+'-'+v.slice(3) : v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7);
+});
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), phone = $('phone').value.replace(/\D/g,''), pin = $('pin').value, code = $('code').value.trim();
+  $('loginErr').textContent = '';
+  if (!name) return $('loginErr').textContent = '성함 또는 업체명을 입력해 주세요.';
+  if (!/^01\d{8,9}$/.test(phone)) return $('loginErr').textContent = '휴대폰 번호를 다시 확인해 주세요.';
+  if (pin.length < 4) return $('loginErr').textContent = '비밀번호는 4자리 이상으로 넣어 주세요.';
+  $('loginBtn').disabled = true; $('loginBtn').textContent = '확인 중…';
+  try{
+    const r = await api('login', { name, phone, pin, code });
+    state.token = r.token; state.name = r.name;
+    store.set('pu_token', r.token); store.set('pu_name', r.name);
+    $('pin').value = '';
+    showMain();
+  }catch(err){
+    $('loginErr').textContent = err.message;
+    if (err.code === 'NEED_CODE') $('codeField').classList.remove('hide');
+  }finally{
+    $('loginBtn').disabled = false; $('loginBtn').textContent = '내 폴더 열기';
+  }
+});
+
+function showMain(){
+  $('loginView').classList.add('hide');
+  $('mainView').classList.remove('hide');
+  $('logoutBtn').classList.remove('hide');
+  $('whoName').textContent = state.name;
+  loadList();
+}
+
+async function logout(expired){
+  if (state.busy && !expired && !(await ask('아직 올리는 중인 파일이 있습니다. 그래도 나가시겠어요?', '나가기'))) return;
+  if (!expired && state.token) { try{ await api('logout'); }catch(e){} }
+  state.token = null; state.files = [];
+  store.set('pu_token', null); store.set('pu_name', null);
+  $('mainView').classList.add('hide'); $('logoutBtn').classList.add('hide');
+  $('loginView').classList.remove('hide');
+  $('queue').innerHTML = ''; $('grid').innerHTML = '';
+  if (expired) $('loginErr').textContent = '접속 시간이 지나 다시 로그인이 필요합니다.';
+}
+$('logoutBtn').addEventListener('click', () => logout(false));
+
+/* ---------- 내 파일 목록 ---------- */
+async function loadList(){
+  try{
+    const r = await api('list');
+    state.files = r.files || [];
+    renderList();
+    loadThumbs();
+  }catch(err){
+    if (err.code !== 'AUTH') { $('summary').textContent = err.message; }
+  }
+}
+
+function renderList(){
+  const fs = state.files;
+  const total = fs.reduce((s,f)=>s+(f.size||0),0);
+  $('summary').textContent = fs.length ? fs.length+'개 · '+fmtSize(total) : '';
+  $('empty').classList.toggle('hide', fs.length > 0);
+  $('grid').innerHTML = fs.map(f => {
+    const t = state.localThumbs[f.id];
+    const ext = (f.name.split('.').pop() || '').toUpperCase().slice(0,5);
+    return '<div class="f" data-id="'+esc(f.id)+'">'+
+      '<div class="th">'+(t ? '<img alt="" src="'+esc(t)+'">' : esc(ext || 'FILE'))+'</div>'+
+      '<div class="meta"><div title="'+esc(f.name)+'">'+esc(f.name)+'</div><div>'+fmtSize(f.size||0)+' · '+fmtDate(f.date)+'</div></div>'+
+      '<button class="del" type="button" title="삭제" aria-label="'+esc(f.name)+' 삭제">✕</button></div>';
+  }).join('');
+}
+
+async function loadThumbs(){
+  const need = state.files.filter(f => !state.localThumbs[f.id] && isImg(f.name)).map(f => f.id);
+  for (let i = 0; i < need.length; i += 12){
+    try{
+      const r = await api('thumbs', { ids: need.slice(i, i+12) });
+      let changed = false;
+      Object.keys(r.thumbs || {}).forEach(id => { if (r.thumbs[id]) { state.localThumbs[id] = r.thumbs[id]; changed = true; } });
+      if (changed) renderList();
+    }catch(e){ return; }
+  }
+}
+
+$('grid').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  const card = b.closest('.f'), id = card.dataset.id;
+  const f = state.files.find(x => x.id === id);
+  if (!(await ask('"'+(f ? f.name : '')+'" 파일을 지울까요?', '지우기'))) return;
+  b.disabled = true;
+  try{ await api('remove', { id }); state.files = state.files.filter(x => x.id !== id); renderList(); }
+  catch(err){ ask(err.message, '확인', true); b.disabled = false; }
+});
+
+/* ---------- 업로드 ---------- */
+$('maxMb').textContent = CONFIG.MAX_FILE_MB;
+const drop = $('drop'), input = $('fileInput');
+drop.addEventListener('click', () => input.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+const waiting = [];
+let workers = 0;
+
+function addFiles(list){
+  Array.from(list || []).forEach(file => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.innerHTML = '<div class="row"><span class="nm"></span><span class="st">대기</span></div><div class="bar"><i></i></div>';
+    el.querySelector('.nm').textContent = file.name + ' (' + fmtSize(file.size) + ')';
+    $('queue').prepend(el);
+    const item = { file, el };
+    if (!file.size) return setStatus(item, '빈 파일이라 올릴 수 없습니다.', 'bad');
+    if (file.size > CONFIG.MAX_FILE_MB * 1048576) return setStatus(item, CONFIG.MAX_FILE_MB+'MB를 넘어 올릴 수 없습니다.', 'bad');
+    waiting.push(item); state.busy++;
+  });
+  while (workers < CONFIG.PARALLEL && waiting.length) runWorker();
+}
+
+async function runWorker(){
+  workers++;
+  while (waiting.length){
+    const item = waiting.shift();
+    try{ await uploadOne(item); }
+    catch(err){ if (err.code === 'AUTH') { waiting.length = 0; } setStatus(item, err.message, 'bad'); }
+    state.busy--;
+  }
+  workers--;
+}
+
+function setStatus(item, text, cls, pct){
+  const st = item.el.querySelector('.st');
+  st.textContent = text; st.className = 'st' + (cls ? ' '+cls : '');
+  if (pct != null) item.el.querySelector('.bar i').style.width = pct + '%';
+  if (cls === 'ok') item.el.classList.add('done');
+}
+
+function toBase64(blob){
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => no(new Error('파일을 읽지 못했습니다.'));
+    r.readAsDataURL(blob);
+  });
+}
+
+async function uploadOne(item){
+  const f = item.file;
+  setStatus(item, '준비 중', '', 0);
+  const s = await api('uploadStart', { name: f.name, size: f.size, mime: f.type || 'application/octet-stream' });
+  let offset = 0, tries = 0, result = null;
+  while (offset < f.size){
+    const end = Math.min(offset + CONFIG.CHUNK, f.size);
+    try{
+      const data = await toBase64(f.slice(offset, end));
+      const r = await api('uploadChunk', { uploadId: s.uploadId, start: offset, end: end - 1, data });
+      offset = end; tries = 0;
+      if (r.done) result = r.file;
+    }catch(err){
+      if (err.code === 'AUTH' || ++tries > 4) throw err;
+      setStatus(item, '연결이 끊겨 다시 시도 중… (' + tries + ')', '');
+      await sleep(1500 * tries);
+      try{
+        const st = await api('uploadStatus', { uploadId: s.uploadId });
+        if (st.done) { result = st.file; offset = f.size; }
+        else offset = st.next;
+      }catch(e){}
+    }
+    const pct = Math.round(offset / f.size * 100);
+    setStatus(item, offset >= f.size ? '마무리 중' : pct + '%', '', pct);
+  }
+  if (!result) throw new Error('업로드를 마치지 못했습니다. 다시 올려 주세요.');
+  if (isImg(f.name) && !/\.(heic|heif|tiff?)$/i.test(f.name)) state.localThumbs[result.id] = URL.createObjectURL(f);
+  state.files = [result].concat(state.files.filter(x => x.id !== result.id));
+  renderList();
+  setStatus(item, '완료', 'ok', 100);
+}
+
+window.addEventListener('beforeunload', e => { if (state.busy > 0) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- 시작 ---------- */
+(async function init(){
+  $('brandName').textContent = CONFIG.BRAND;
+  if (!CONFIG.ENDPOINT) $('demoBar').classList.remove('hide');
+  try{ const c = await api('config'); if (c.needCode) $('codeField').classList.remove('hide'); }catch(e){}
+  const t = store.get('pu_token');
+  if (t && CONFIG.ENDPOINT){ state.token = t; state.name = store.get('pu_name') || ''; showMain(); }
+})();
+</script>
+</body>
+</html>
